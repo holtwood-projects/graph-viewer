@@ -5,6 +5,9 @@ GraphViewer —— 在浏览器中编辑、预览与分享多种图示语言的�
 
 ## [Unreleased]
 
+_(暂无)_
+
+## [v0.1.0] - 2026-09-28
 ### 新增
 
 - 多引擎图表工作台:Mermaid、PlantUML、Graphviz、D2、Vega / Vega-Lite、WaveDrom 等 16 种语法在同一界面内切换。
