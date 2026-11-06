@@ -46,6 +46,14 @@ function PreviewPanelComponent(props: PreviewPanelProps) {
 
   const sanitizedSvg = useMemo(() => {
     if (!svg) return '';
+    // Mermaid 10 embeds its theme CSS in a <style> element inside the generated
+    // SVG. Removing it leaves nodes black and labels invisible, so keep styles
+    // for the local Mermaid renderer. Remote SVGs still use the stricter list.
+    const forbiddenTags =
+      engine === 'mermaid'
+        ? ['script', 'iframe', 'object', 'embed', 'link']
+        : ['script', 'iframe', 'object', 'embed', 'link', 'style'];
+
     return DOMPurify.sanitize(svg, {
       USE_PROFILES: { svg: true, svgFilters: true },
       FORBID_ATTR: [
@@ -57,9 +65,9 @@ function PreviewPanelComponent(props: PreviewPanelProps) {
         'onmouseenter',
         'onmouseleave',
       ],
-      FORBID_TAGS: ['script', 'iframe', 'object', 'embed', 'link', 'style'],
+      FORBID_TAGS: forbiddenTags,
     });
-  }, [svg]);
+  }, [engine, svg]);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);

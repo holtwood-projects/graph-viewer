@@ -106,21 +106,42 @@ describe('PreviewPanel', () => {
     );
   });
 
-  it('renders sanitized svg content and interaction hint', () => {
+  it('keeps Mermaid theme styles while removing scripts', () => {
     const { container } = render(
       <PreviewPanel
-        svg="<svg><script>alert(1)</script><text>Hello</text></svg>"
+        svg="<svg><style>.node { fill: #e1f5fe; }</style><script>alert(1)</script><text>Hello</text></svg>"
         base64=""
         contentType="image/svg+xml"
         loading={false}
         showPreview={true}
         format="svg"
+        engine="mermaid"
       />,
     );
 
     expect(container.querySelector('.diagram-container')).toBeInTheDocument();
     expect(container.querySelector('script')).not.toBeInTheDocument();
+    expect(container.querySelector('style')).toBeInTheDocument();
+    expect(container.querySelector('style')?.textContent).toContain('.node');
+    expect(container.querySelector('text')?.textContent).toContain('Hello');
     expect(screen.getByText(/Ctrl\/⌘ \+ 滚轮缩放/)).toBeInTheDocument();
+  });
+
+  it('strips style blocks from remote engine SVGs', () => {
+    const { container } = render(
+      <PreviewPanel
+        svg="<svg><style>.node { fill: red; }</style><text>Hello</text></svg>"
+        base64=""
+        contentType="image/svg+xml"
+        loading={false}
+        showPreview={true}
+        format="svg"
+        engine="graphviz"
+      />,
+    );
+
+    expect(container.querySelector('style')).not.toBeInTheDocument();
+    expect(container.querySelector('text')).toBeInTheDocument();
   });
 
   it('supports zoom controls through the toolbar', () => {

@@ -1,5 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { isDiagramDoc, isDiagramDocArray, isPersistedWorkspace, type DiagramDoc } from './types';
+import {
+  isDiagramDoc,
+  isDiagramDocArray,
+  isPersistedWorkspace,
+  hasLegacyFlowchartDocuments,
+  migratePersistedWorkspace,
+  type DiagramDoc,
+} from './types';
 
 describe('typeGuards', () => {
   const validDiagram: DiagramDoc = {
@@ -55,6 +62,37 @@ describe('typeGuards', () => {
       expect(isDiagramDocArray(null)).toBe(false);
       expect(isDiagramDocArray({})).toBe(false);
       expect(isDiagramDocArray('string')).toBe(false);
+    });
+  });
+
+  describe('migratePersistedWorkspace', () => {
+    it('maps the removed flowchart engine to Mermaid', () => {
+      const migrated = migratePersistedWorkspace({
+        currentId: 'legacy',
+        diagrams: [{ ...validDiagram, id: 'legacy', engine: 'flowchart', format: 'pdf' }],
+      });
+
+      expect(migrated?.currentId).toBe('legacy');
+      expect(migrated?.diagrams[0]?.engine).toBe('mermaid');
+      expect(migrated?.diagrams[0]?.format).toBe('svg');
+    });
+
+    it('returns null for an invalid workspace', () => {
+      expect(migratePersistedWorkspace(null)).toBeNull();
+      expect(migratePersistedWorkspace({ diagrams: 'not array' })).toBeNull();
+    });
+  });
+
+  describe('hasLegacyFlowchartDocuments', () => {
+    it('detects the removed flowchart engine in persisted diagrams', () => {
+      expect(
+        hasLegacyFlowchartDocuments({
+          diagrams: [{ ...validDiagram, engine: 'flowchart' }],
+        }),
+      ).toBe(true);
+      expect(hasLegacyFlowchartDocuments({ diagrams: [validDiagram] })).toBe(false);
+      expect(hasLegacyFlowchartDocuments(null)).toBe(false);
+      expect(hasLegacyFlowchartDocuments({ diagrams: 'not array' })).toBe(false);
     });
   });
 

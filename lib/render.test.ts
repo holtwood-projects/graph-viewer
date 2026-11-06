@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { renderDiagram, RenderError } from './render';
+import { loadGraphviz, renderDiagram, RenderError } from './render';
 import { ErrorCode } from '@/lib/errors';
 
 describe('render module', () => {
+  it('loads the real hpcc-js wasm Graphviz API', async () => {
+    const graphviz = await loadGraphviz();
+    const svg = await graphviz.layout('digraph G { A -> B }', 'svg', 'dot');
+
+    expect(svg).toContain('<svg');
+    expect(svg).toContain('A');
+  });
+
   describe('renderDiagram', () => {
     it('throws REMOTE_DISABLED for non-local engine when remote is disabled', async () => {
       await expect(

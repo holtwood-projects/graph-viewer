@@ -67,7 +67,7 @@ export function useDiagramRender(
     let cancelled = false;
     setWasmLoadError('');
 
-    if (engine === 'mermaid' || engine === 'flowchart') {
+    if (engine === 'mermaid') {
       loadMermaid()
         .then(() => {
           if (cancelled) return;

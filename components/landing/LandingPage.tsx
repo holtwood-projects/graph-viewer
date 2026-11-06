@@ -65,11 +65,11 @@ const COPY = {
       },
       {
         title: '混合渲染架构',
-        description: '本地渲染快速响应，远程 Kroki 服务支持更多格式（PNG/PDF）和引擎。',
+        description: '本地渲染快速响应，远程 Kroki 服务支持更多引擎与格式。',
       },
       {
         title: '多格式导出',
-        description: '支持 SVG、PNG（2x/4x 高清）、PDF、HTML、Markdown 等多种格式导出。',
+        description: '支持 SVG、PNG（2x/4x 高清）、HTML、Markdown 等多种格式导出。',
       },
       {
         title: '即时分享',
@@ -87,7 +87,7 @@ const COPY = {
     localBadge: '本地',
     tipPrefix: '💡 提示：',
     tipText:
-      '标注"本地"的引擎在 GitHub Pages 演示版中完全可用，无需后端服务。 完整版 Docker 部署支持全部 16 个引擎和 PNG/PDF 导出。',
+      '标注"本地"的引擎在 GitHub Pages 演示版中完全可用，无需后端服务。 完整版 Docker 部署支持全部 16 个引擎，具体可用格式由各引擎决定。',
   },
   deployment: {
     h2: '选择适合你的部署方式',
@@ -102,7 +102,7 @@ const COPY = {
         note: '适合快速体验和简单图表绘制',
         cta: '立即体验',
         features: [
-          { text: 'Mermaid / Graphviz / Flowchart.js', available: true },
+          { text: 'Mermaid / Graphviz', available: true },
           { text: '本地渲染，隐私安全', available: true },
           { text: '仅支持 SVG 格式', available: false },
           { text: '无远程引擎支持', available: false },
@@ -117,7 +117,7 @@ const COPY = {
         cta: '查看部署指南',
         features: [
           { text: '全部 16 个图表引擎', available: true },
-          { text: 'SVG / PNG / PDF 全格式导出', available: true },
+          { text: 'SVG / PNG / HTML / Markdown 导出', available: true },
           { text: '可选 AI 辅助功能', available: true },
           { text: '完整的数据持久化', available: true },
         ],
@@ -130,13 +130,13 @@ const COPY = {
     limitsRows: [
       {
         category: '支持引擎',
-        demo: '3 个（Mermaid, Graphviz, Flowchart.js）',
+        demo: '2 个（Mermaid, Graphviz）',
         full: '16 个（包括 PlantUML, D2, Vega 等）',
       },
       {
         category: '导出格式',
         demo: '仅 SVG',
-        full: 'SVG, PNG (2x/4x), PDF, HTML, Markdown',
+        full: 'SVG, PNG (2x/4x), HTML, Markdown',
       },
       {
         category: 'AI 功能',
@@ -154,7 +154,7 @@ const COPY = {
   },
   cta: {
     h2: '准备好开始了吗？',
-    pDemo: '当前为演示版，支持 3 个本地渲染引擎。部署完整版可解锁全部 16 个引擎和高级功能。',
+    pDemo: '当前为演示版，支持 2 个本地渲染引擎。部署完整版可解锁全部 16 个引擎和高级功能。',
     pFull: '无需注册，立即在浏览器中体验。或者部署自己的实例获得完整功能。',
     tryDemo: '在演示版中试用',
     tryNow: '立即试用',

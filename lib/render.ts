@@ -2,7 +2,7 @@
  * 渲染模块
  *
  * 按 engine/format 分流到本地 WASM 渲染或远程 Kroki 代理。
- * 本地支持 mermaid / flowchart / graphviz + svg；其余走 /api/render。
+ * 本地支持 mermaid / graphviz + svg；其余走 /api/render。
  */
 
 import type { Engine, Format } from '@/lib/diagramConfig';
@@ -39,17 +39,17 @@ type MermaidApi = {
 };
 
 type GraphvizApi = {
-  wasmFolder?: (url: string) => void;
-  load?: () => Promise<void>;
   layout: (code: string, format: string, engine: string) => Promise<string>;
 };
 
-const GRAPHVIZ_WASM_BASE_URL =
-  process.env.NEXT_PUBLIC_GRAPHVIZ_WASM_BASE_URL ||
-  'https://cdn.jsdelivr.net/npm/@hpcc-js/wasm/dist';
+type GraphvizModule = {
+  Graphviz?: { load: () => Promise<GraphvizApi> };
+  graphviz?: GraphvizApi;
+};
 
 let mermaidPromise: Promise<MermaidApi> | null = null;
 let graphvizPromise: Promise<GraphvizApi> | null = null;
+let mermaidRenderCounter = 0;
 
 /**
  * 加载并初始化 Mermaid（单例，重复调用返回同一 Promise）
@@ -60,7 +60,15 @@ export function loadMermaid(): Promise<MermaidApi> {
       .then((module) => {
         const mermaid = (module?.default ?? module) as MermaidApi;
         if (mermaid?.initialize) {
-          mermaid.initialize({ startOnLoad: false, theme: 'neutral', securityLevel: 'strict' });
+          mermaid.initialize({
+            startOnLoad: false,
+            theme: 'neutral',
+            securityLevel: 'strict',
+            // DOMPurify cannot preserve Mermaid's XHTML labels inside
+            // <foreignObject> safely, so render labels as SVG text instead.
+            htmlLabels: false,
+            flowchart: { htmlLabels: false },
+          });
         }
         return mermaid;
       })
@@ -79,15 +87,16 @@ export function loadGraphviz(): Promise<GraphvizApi> {
   if (!graphvizPromise) {
     graphvizPromise = import('@hpcc-js/wasm')
       .then(async (module) => {
-        const mod = module as Record<string, unknown>;
-        const g = (mod.graphviz ?? module) as GraphvizApi;
-        if (g?.wasmFolder) {
-          g.wasmFolder(GRAPHVIZ_WASM_BASE_URL);
+        const mod = module as unknown as GraphvizModule;
+        // @hpcc-js/wasm v2 exposes a `Graphviz` namespace with an async loader.
+        // Keep the v1 `graphviz` object fallback for consumers pinned to older versions.
+        if (mod.Graphviz?.load) {
+          return mod.Graphviz.load();
         }
-        if (g?.load) {
-          await g.load();
+        if (mod.graphviz?.layout) {
+          return mod.graphviz;
         }
-        return g;
+        throw new Error('Graphviz module does not expose a layout API');
       })
       .catch((error) => {
         graphvizPromise = null;
@@ -114,11 +123,11 @@ async function renderLocal(input: RenderInput, signal?: AbortSignal): Promise<Re
       return { contentType: 'image/svg+xml', svg: svgText as string, base64: '' };
     }
 
-    if (engine === 'mermaid' || engine === 'flowchart') {
+    if (engine === 'mermaid') {
       const mermaid = await loadMermaid();
       if (!mermaid?.render) throw new RenderError(ErrorCode.LOCAL_RENDER_FAILED);
       if (signal?.aborted) throw new RenderError(ErrorCode.ABORTED);
-      const id = `mmd-${Date.now()}`;
+      const id = `mmd-${Date.now()}-${++mermaidRenderCounter}`;
       const result = await mermaid.render(id, code);
       if (!result?.svg) throw new RenderError(ErrorCode.LOCAL_RENDER_FAILED);
       return { contentType: 'image/svg+xml', svg: result.svg as string, base64: '' };

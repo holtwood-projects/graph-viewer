@@ -33,20 +33,20 @@
 GraphViewer is a diagram editing and preview tool that provides a unified editor, real-time preview, and export capabilities.
 
 - **16 diagram syntaxes**, switchable within the same interface, no need to switch tools
-- **Hybrid rendering**: common engines (Mermaid / Graphviz / Flowchart.js) render locally in the browser via WASM — private and available offline; other engines are rendered remotely via [Kroki](https://kroki.io)
-- **Complete workflow**: real-time preview, multi-diagram workspaces, version history, LZ-compressed share links, multi-format export (SVG / PNG / PDF / HTML / Markdown)
+- **Hybrid rendering**: common engines (Mermaid / Graphviz) render locally in the browser via WASM — private, with no diagram upload; other engines are rendered remotely via [Kroki](https://kroki.io)
+- **Complete workflow**: real-time preview, multi-diagram workspaces, version history, LZ-compressed share links, multi-format export (SVG / PNG / HTML / Markdown)
 
-> The online demo is deployed on GitHub Pages and only includes the 3 local engines, for a quick try. The full capabilities require deployment via Docker or the Node service.
+> The online demo is deployed on GitHub Pages and only includes the 2 local engines, for a quick try. The full capabilities require deployment via Docker or the Node service.
 
 ---
 
 ## Features
 
 - **Unified multi-engine experience** — 16 engines including Mermaid, PlantUML, Graphviz, D2, Vega / Vega-Lite, and WaveDrom
-- **Local-first, remote supplement** — local WASM instant rendering, available offline; remote Kroki covers more syntaxes and export formats
+- **Local-first, remote supplement** — local WASM instant rendering with no diagram upload; remote Kroki covers more syntaxes
 - **WYSIWYG** — CodeMirror editing, syntax highlighting, debounced live preview
 - **Workspace management** — local persistence of multiple diagrams, version snapshots, workspace import/export
-- **Sharing and export** — URL-compressed sharing (about 100 bytes), SVG / PNG (2x/4x) / PDF / source export
+- **Sharing and export** — URL-compressed sharing (about 100 bytes), SVG / PNG (2x/4x) / HTML / Markdown / source export
 - **Optional AI assistance** — bring your own key to connect directly to model providers; supports code analysis, generation, and fixes (off by default, never persisted)
 
 ---
@@ -73,32 +73,35 @@ npm run dev
 
 Copy `.env.example` to `.env` and modify as needed:
 
-| Variable | Description | Default |
-|---|---|---|
-| `KROKI_BASE_URL` | Kroki service address | `https://kroki.io` |
-| `KROKI_ALLOW_CLIENT_BASE_URL` | Whether to allow clients to specify an arbitrary Kroki address (SSRF risk; enable only in development) | `false` |
-| `KROKI_CLIENT_BASE_URL_ALLOWLIST` | Allowlist of client Kroki addresses, comma-separated | Empty (only `KROKI_BASE_URL` is allowed) |
-| `PORT` | Service port | `3000` |
+| Variable                          | Description                                                                                            | Default                                  |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------- |
+| `KROKI_BASE_URL`                  | Kroki service address                                                                                  | `https://kroki.io`                       |
+| `KROKI_ALLOW_CLIENT_BASE_URL`     | Whether to allow clients to specify an arbitrary Kroki address (SSRF risk; enable only in development) | `false`                                  |
+| `KROKI_CLIENT_BASE_URL_ALLOWLIST` | Allowlist of client Kroki addresses, comma-separated                                                   | Empty (only `KROKI_BASE_URL` is allowed) |
+| `PORT`                            | Service port                                                                                           | `3000`                                   |
 
 ---
 
 ## Supported Engines
 
-| Engine | Rendering | Description |
-|---|---|---|
-| [Mermaid](https://mermaid.js.org/) | Local WASM | Flowcharts, sequence diagrams, Gantt charts, class diagrams, etc. |
-| [Graphviz](https://graphviz.org/) | Local WASM | DOT language, multiple layout engines |
-| [Flowchart.js](https://flowchart.js.org/) | Local | Lightweight flowcharts |
-| [PlantUML](https://plantuml.com/) | Remote Kroki | UML, mind maps, WBS, etc. |
-| [D2](https://d2lang.com/) | Remote Kroki | Declarative modern diagrams |
-| BlockDiag / NwDiag / ActDiag / SeqDiag | Remote Kroki | Block diagrams, network diagrams, activity diagrams, sequence diagrams |
-| [Vega](https://vega.github.io/vega/) / [Vega-Lite](https://vega.github.io/vega-lite/) | Remote Kroki | Declarative data visualization |
-| [WaveDrom](https://wavedrom.com/) | Remote Kroki | Digital timing waveforms |
-| [Nomnoml](https://nomnoml.com/) / [Ditaa](https://ditaa.sourceforge.net/) / [SVGBob](https://github.com/ivanceras/svgbob) / [ERD](https://github.com/BurntSushi/erd) | Remote Kroki | Simplified UML, ASCII to diagram, entity-relationship diagrams |
+| Engine                                                                                                                                                               | Rendering    | Description                                                            |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ---------------------------------------------------------------------- |
+| [Mermaid](https://mermaid.js.org/)                                                                                                                                   | Local WASM   | Flowcharts, sequence diagrams, Gantt charts, class diagrams, etc.      |
+| [Graphviz](https://graphviz.org/)                                                                                                                                    | Local WASM   | DOT language, multiple layout engines                                  |
+| [DBML](https://dbml.dbdiagram.io/)                                                                                                                                   | Remote Kroki | Database schema and ER-style diagrams                                  |
+| [PlantUML](https://plantuml.com/)                                                                                                                                    | Remote Kroki | UML, mind maps, WBS, etc.                                              |
+| [D2](https://d2lang.com/)                                                                                                                                            | Remote Kroki | Declarative modern diagrams                                            |
+| BlockDiag / NwDiag / ActDiag / SeqDiag                                                                                                                               | Remote Kroki | Block diagrams, network diagrams, activity diagrams, sequence diagrams |
+| [Vega](https://vega.github.io/vega/) / [Vega-Lite](https://vega.github.io/vega-lite/)                                                                                | Remote Kroki | Declarative data visualization                                         |
+| [WaveDrom](https://wavedrom.com/)                                                                                                                                    | Remote Kroki | Digital timing waveforms                                               |
+| [Nomnoml](https://nomnoml.com/) / [Ditaa](https://ditaa.sourceforge.net/) / [SVGBob](https://github.com/ivanceras/svgbob) / [ERD](https://github.com/BurntSushi/erd) | Remote Kroki | Simplified UML, ASCII to diagram, entity-relationship diagrams         |
 
 > **Two runtime modes**
-> - **Static export (GitHub Pages)**: only the 3 local engines, SVG-only export, no server required
-> - **Full service (Docker / Node)**: proxies Kroki via `/api/render`, supports all 16 engines and PNG / PDF export
+>
+> - **Static export (GitHub Pages)**: only the 2 local engines, SVG-only export, no server required
+> - **Full service (Docker / Node)**: proxies Kroki via `/api/render`, supports all 16 engines, with format availability defined per engine
+>
+> PDF rendering is currently a remote preview only; the download menu does not yet offer PDF export.
 
 ---
 
@@ -106,34 +109,35 @@ Copy `.env.example` to `.env` and modify as needed:
 
 ### Mode Comparison
 
-|  | GitHub Pages (static) | Docker (full service, recommended) |
-|---|---|---|
-| Number of engines | 3 local engines | All 16 |
-| Export formats | SVG | SVG / PNG / PDF / HTML / Markdown |
-| Service dependencies | None | Node service + Kroki (optionally self-hosted) |
-| Use cases | Quick try-out, personal use | Team use, production deployment |
+|                      | GitHub Pages (static)       | Docker (full service, recommended)            |
+| -------------------- | --------------------------- | --------------------------------------------- |
+| Number of engines    | 2 local engines             | All 16                                        |
+| Export formats       | SVG                         | SVG / PNG / HTML / Markdown                   |
+| Service dependencies | None                        | Node service + Kroki (optionally self-hosted) |
+| Use cases            | Quick try-out, personal use | Team use, production deployment               |
 
 ### Docker Deployment
 
-Self-hosting unlocks the full capability set: all 16 engines, every export format, and — with the bundled `kroki` profile — zero outbound diagram data. Remote engines normally render via kroki.io; self-hosting Kroki keeps every diagram inside your network.
+Self-hosting unlocks the full capability set: all 16 engines, the export formats each engine supports, and — with the bundled `kroki` profile — zero outbound diagram data. Remote engines normally render via kroki.io; self-hosting Kroki keeps every diagram inside your network.
 
 ```bash
 # 使用公共 Kroki
 docker compose --profile prod up -d
 
-# 自建 Kroki（数据不出内网，隐私更好）
-docker compose --profile prod --profile kroki up -d
+# 自建 Kroki（含 Mermaid companion，数据不出内网）
+docker compose -f docker-compose.yml -f docker-compose.kroki.yml \
+  --profile prod --profile kroki up -d
 ```
 
 Security knobs (see [.env.example](./.env.example)): keep `KROKI_ALLOW_CLIENT_BASE_URL=false` so the server only renders against the Kroki you configured, and restrict `KROKI_CLIENT_BASE_URL_ALLOWLIST` to origins you control. Put a TLS reverse proxy in front of port 3000 for anything user-facing.
 
-| Profile | Description |
-|---|---|
-| `prod` | Production web service |
-| `kroki` | Self-hosted Kroki rendering service |
-| `dev` | Development environment (hot reload) |
+| Profile | Description                                                                 |
+| ------- | --------------------------------------------------------------------------- |
+| `prod`  | Production web service                                                      |
+| `kroki` | Self-hosted Kroki + Mermaid companion (requires `docker-compose.kroki.yml`) |
+| `dev`   | Development environment (hot reload)                                        |
 
-Quick script: `ENV=prod ./scripts/deploy.sh`, with a built-in health check (`/api/healthz`).
+Quick script: `ENV=prod ./scripts/deploy.sh`, with a built-in liveness check (`/api/healthz`); use `/api/readyz` to verify the Kroki dependency.
 
 ### Static Deployment (GitHub Pages)
 
@@ -179,17 +183,17 @@ npm run format       # Prettier 格式化
 <details>
 <summary>Key file index (for contributors)</summary>
 
-| Responsibility | File |
-|---|---|
-| Engine / format / group definitions | `lib/diagramConfig.ts` |
-| Static export detection | `lib/runtime.ts` |
-| App constants | `lib/config.ts` |
-| Diagram state | `lib/diagramContext.tsx`, `hooks/useDiagramState.ts` |
-| Render dispatch | `hooks/useDiagramRender.ts`, `lib/render.ts` |
-| Live preview | `hooks/useLivePreview.ts` |
-| Kroki proxy | `app/api/render/route.ts` |
-| Cache / rate limiting | `lib/server/renderCache.ts`, `lib/server/rateLimit.ts` |
-| Static export build | `scripts/build-static-export.mjs`, `next.config.js` |
+| Responsibility                      | File                                                   |
+| ----------------------------------- | ------------------------------------------------------ |
+| Engine / format / group definitions | `lib/diagramConfig.ts`                                 |
+| Static export detection             | `lib/runtime.ts`                                       |
+| App constants                       | `lib/config.ts`                                        |
+| Diagram state                       | `lib/diagramContext.tsx`, `hooks/useDiagramState.ts`   |
+| Render dispatch                     | `hooks/useDiagramRender.ts`, `lib/render.ts`           |
+| Live preview                        | `hooks/useLivePreview.ts`                              |
+| Kroki proxy                         | `app/api/render/route.ts`                              |
+| Cache / rate limiting               | `lib/server/renderCache.ts`, `lib/server/rateLimit.ts` |
+| Static export build                 | `scripts/build-static-export.mjs`, `next.config.js`    |
 
 </details>
 
@@ -207,7 +211,7 @@ npm run format       # Prettier 格式化
 
 ## Project Status
 
-This project has been archived and is no longer actively iterated. The existing code and documentation remain usable; you can use it directly or fork it for further development. To report issues, please open an [Issue](https://github.com/holtwood-projects/graph-viewer/issues).
+This project is maintained again. The code and documentation are usable as-is; issues and feature proposals are welcome via [Issues](https://github.com/holtwood-projects/graph-viewer/issues).
 
 ## License
 
@@ -218,6 +222,7 @@ This project has been archived and is no longer actively iterated. The existing 
 Built on [Mermaid](https://mermaid.js.org/), [Kroki](https://kroki.io/), [CodeMirror](https://codemirror.net/), [Next.js](https://nextjs.org/), and [Graphviz WASM](https://github.com/hpcc-systems/hpcc-js-wasm); thanks to the open source community.
 
 ---
+
 <a id="chinese"></a>
 [English](#top) | **中文**
 
@@ -252,20 +257,20 @@ Built on [Mermaid](https://mermaid.js.org/), [Kroki](https://kroki.io/), [CodeMi
 GraphViewer 是一个图表编辑与预览工具，提供统一的编辑器、实时预览和导出能力。
 
 - **16 种图表语法**，同一界面内切换，无需更换工具
-- **混合渲染**：常用引擎（Mermaid / Graphviz / Flowchart.js）在浏览器内通过 WASM 本地渲染，隐私且离线可用；其余引擎通过 [Kroki](https://kroki.io) 远程渲染
-- **完整工作流**：实时预览、多图表工作区、版本历史、LZ 压缩分享链接、多格式导出（SVG / PNG / PDF / HTML / Markdown）
+- **混合渲染**：常用引擎（Mermaid / Graphviz）在浏览器内通过 WASM 本地渲染，图表代码不上传；其余引擎通过 [Kroki](https://kroki.io) 远程渲染
+- **完整工作流**：实时预览、多图表工作区、版本历史、LZ 压缩分享链接、多格式导出（SVG / PNG / HTML / Markdown）
 
-> 在线演示部署于 GitHub Pages，仅含 3 个本地引擎，用于快速体验。完整能力需通过 Docker 或 Node 服务部署。
+> 在线演示部署于 GitHub Pages，仅含 2 个本地引擎，用于快速体验。完整能力需通过 Docker 或 Node 服务部署。
 
 ---
 
 ## 特性
 
 - **多引擎统一体验** — Mermaid、PlantUML、Graphviz、D2、Vega / Vega-Lite、WaveDrom 等 16 个引擎
-- **本地优先，远程补充** — 本地 WASM 即时渲染、离线可用；远程 Kroki 覆盖更多语法与导出格式
+- **本地优先，远程补充** — 本地 WASM 即时渲染，图表代码不上传；远程 Kroki 覆盖更多语法
 - **所见即所得** — CodeMirror 编辑、语法高亮、防抖实时预览
 - **工作区管理** — 多图表本地持久化、版本快照、导入/导出工作区
-- **分享与导出** — URL 压缩分享（约 100 字节）、SVG / PNG（2x/4x）/ PDF / 源码导出
+- **分享与导出** — URL 压缩分享（约 100 字节）、SVG / PNG（2x/4x）/ HTML / Markdown / 源码导出
 - **可选 AI 辅助** — 自带 Key 直连模型供应商，支持代码分析、生成与修复（默认关闭，不落盘）
 
 ---
@@ -292,32 +297,35 @@ npm run dev
 
 复制 `.env.example` 为 `.env` 后按需修改：
 
-| 变量 | 说明 | 默认值 |
-|---|---|---|
-| `KROKI_BASE_URL` | Kroki 服务地址 | `https://kroki.io` |
-| `KROKI_ALLOW_CLIENT_BASE_URL` | 是否允许客户端指定任意 Kroki 地址（有 SSRF 风险，仅开发环境开启） | `false` |
-| `KROKI_CLIENT_BASE_URL_ALLOWLIST` | 允许的客户端 Kroki 地址白名单，逗号分隔 | 为空（仅允许 `KROKI_BASE_URL`） |
-| `PORT` | 服务端口 | `3000` |
+| 变量                              | 说明                                                              | 默认值                          |
+| --------------------------------- | ----------------------------------------------------------------- | ------------------------------- |
+| `KROKI_BASE_URL`                  | Kroki 服务地址                                                    | `https://kroki.io`              |
+| `KROKI_ALLOW_CLIENT_BASE_URL`     | 是否允许客户端指定任意 Kroki 地址（有 SSRF 风险，仅开发环境开启） | `false`                         |
+| `KROKI_CLIENT_BASE_URL_ALLOWLIST` | 允许的客户端 Kroki 地址白名单，逗号分隔                           | 为空（仅允许 `KROKI_BASE_URL`） |
+| `PORT`                            | 服务端口                                                          | `3000`                          |
 
 ---
 
 ## 支持的引擎
 
-| 引擎 | 渲染方式 | 说明 |
-|---|---|---|
-| [Mermaid](https://mermaid.js.org/) | 本地 WASM | 流程图、时序图、甘特图、类图等 |
-| [Graphviz](https://graphviz.org/) | 本地 WASM | DOT 语言，多布局引擎 |
-| [Flowchart.js](https://flowchart.js.org/) | 本地 | 轻量流程图 |
-| [PlantUML](https://plantuml.com/) | 远程 Kroki | UML、思维导图、WBS 等 |
-| [D2](https://d2lang.com/) | 远程 Kroki | 声明式现代图表 |
-| BlockDiag / NwDiag / ActDiag / SeqDiag | 远程 Kroki | 块状图、网络图、活动图、时序图 |
-| [Vega](https://vega.github.io/vega/) / [Vega-Lite](https://vega.github.io/vega-lite/) | 远程 Kroki | 声明式数据可视化 |
-| [WaveDrom](https://wavedrom.com/) | 远程 Kroki | 数字时序波形 |
+| 引擎                                                                                                                                                                 | 渲染方式   | 说明                             |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | -------------------------------- |
+| [Mermaid](https://mermaid.js.org/)                                                                                                                                   | 本地 WASM  | 流程图、时序图、甘特图、类图等   |
+| [Graphviz](https://graphviz.org/)                                                                                                                                    | 本地 WASM  | DOT 语言，多布局引擎             |
+| [DBML](https://dbml.dbdiagram.io/)                                                                                                                                   | 远程 Kroki | 数据库模式与 ER 风格结构图       |
+| [PlantUML](https://plantuml.com/)                                                                                                                                    | 远程 Kroki | UML、思维导图、WBS 等            |
+| [D2](https://d2lang.com/)                                                                                                                                            | 远程 Kroki | 声明式现代图表                   |
+| BlockDiag / NwDiag / ActDiag / SeqDiag                                                                                                                               | 远程 Kroki | 块状图、网络图、活动图、时序图   |
+| [Vega](https://vega.github.io/vega/) / [Vega-Lite](https://vega.github.io/vega-lite/)                                                                                | 远程 Kroki | 声明式数据可视化                 |
+| [WaveDrom](https://wavedrom.com/)                                                                                                                                    | 远程 Kroki | 数字时序波形                     |
 | [Nomnoml](https://nomnoml.com/) / [Ditaa](https://ditaa.sourceforge.net/) / [SVGBob](https://github.com/ivanceras/svgbob) / [ERD](https://github.com/BurntSushi/erd) | 远程 Kroki | UML 简绘、ASCII 转图、实体关系图 |
 
 > **两种运行模式**
-> - **静态导出（GitHub Pages）**：仅 3 个本地引擎，导出仅 SVG，无需服务端
-> - **完整服务（Docker / Node）**：通过 `/api/render` 代理 Kroki，支持全部 16 引擎及 PNG / PDF 导出
+>
+> - **静态导出（GitHub Pages）**：仅 2 个本地引擎，导出仅 SVG，无需服务端
+> - **完整服务（Docker / Node）**：通过 `/api/render` 代理 Kroki，支持全部 16 引擎，具体可用格式由各引擎决定
+>
+> PDF 目前仅支持远程预览；下载菜单尚未提供 PDF 导出。
 
 ---
 
@@ -325,32 +333,33 @@ npm run dev
 
 ### 模式对比
 
-|  | GitHub Pages（静态） | Docker（完整服务，推荐） |
-|---|---|---|
-| 引擎数量 | 3 个本地引擎 | 全部 16 个 |
-| 导出格式 | SVG | SVG / PNG / PDF / HTML / Markdown |
-| 服务依赖 | 无 | Node 服务 + Kroki（可选自建） |
-| 适用场景 | 快速体验、个人试用 | 团队使用、生产部署 |
+|          | GitHub Pages（静态） | Docker（完整服务，推荐）      |
+| -------- | -------------------- | ----------------------------- |
+| 引擎数量 | 2 个本地引擎         | 全部 16 个                    |
+| 导出格式 | SVG                  | SVG / PNG / HTML / Markdown   |
+| 服务依赖 | 无                   | Node 服务 + Kroki（可选自建） |
+| 适用场景 | 快速体验、个人试用   | 团队使用、生产部署            |
 
 ### Docker 部署
 
-自部署即解锁完整能力：全部 16 种引擎、所有导出格式，配合内置的 `kroki` profile 还能做到图表数据零出网。远程引擎默认经 kroki.io 渲染；自建 Kroki 后，所有图表都留在你的内网里。
+自部署即解锁完整能力：全部 16 种引擎、各引擎支持的导出格式，配合内置的 `kroki` profile 还能做到图表数据零出网。远程引擎默认经 kroki.io 渲染；自建 Kroki 后，所有图表都留在你的内网里。
 
 ```bash
 # 使用公共 Kroki
 docker compose --profile prod up -d
 
-# 自建 Kroki（数据不出内网，隐私更好）
-docker compose --profile prod --profile kroki up -d
+# 自建 Kroki（含 Mermaid companion，数据不出内网）
+docker compose -f docker-compose.yml -f docker-compose.kroki.yml \
+  --profile prod --profile kroki up -d
 ```
 
 安全配置（见 [.env.example](./.env.example)）：保持 `KROKI_ALLOW_CLIENT_BASE_URL=false`，让服务端只向你自己配置的 Kroki 发起渲染；`KROKI_CLIENT_BASE_URL_ALLOWLIST` 只填写你信任的来源。面向用户访问时，请在 3000 端口前加 TLS 反向代理。
 
-| Profile | 说明 |
-|---|---|
-| `prod` | 生产 Web 服务 |
-| `kroki` | 自建 Kroki 渲染服务 |
-| `dev` | 开发环境（热重载） |
+| Profile | 说明                                                                |
+| ------- | ------------------------------------------------------------------- |
+| `prod`  | 生产 Web 服务                                                       |
+| `kroki` | 自建 Kroki + Mermaid companion（需配合 `docker-compose.kroki.yml`） |
+| `dev`   | 开发环境（热重载）                                                  |
 
 快捷脚本：`ENV=prod ./scripts/deploy.sh`，内置健康检查（`/api/healthz`）。
 
@@ -398,17 +407,17 @@ npm run format       # Prettier 格式化
 <details>
 <summary>关键文件索引（面向贡献者）</summary>
 
-| 职责 | 文件 |
-|---|---|
-| 引擎 / 格式 / 分组定义 | `lib/diagramConfig.ts` |
-| 静态导出判断 | `lib/runtime.ts` |
-| 应用常量 | `lib/config.ts` |
-| 图表状态 | `lib/diagramContext.tsx`、`hooks/useDiagramState.ts` |
-| 渲染分流 | `hooks/useDiagramRender.ts`、`lib/render.ts` |
-| 实时预览 | `hooks/useLivePreview.ts` |
-| Kroki 代理 | `app/api/render/route.ts` |
-| 缓存 / 限流 | `lib/server/renderCache.ts`、`lib/server/rateLimit.ts` |
-| 静态导出构建 | `scripts/build-static-export.mjs`、`next.config.js` |
+| 职责                   | 文件                                                   |
+| ---------------------- | ------------------------------------------------------ |
+| 引擎 / 格式 / 分组定义 | `lib/diagramConfig.ts`                                 |
+| 静态导出判断           | `lib/runtime.ts`                                       |
+| 应用常量               | `lib/config.ts`                                        |
+| 图表状态               | `lib/diagramContext.tsx`、`hooks/useDiagramState.ts`   |
+| 渲染分流               | `hooks/useDiagramRender.ts`、`lib/render.ts`           |
+| 实时预览               | `hooks/useLivePreview.ts`                              |
+| Kroki 代理             | `app/api/render/route.ts`                              |
+| 缓存 / 限流            | `lib/server/renderCache.ts`、`lib/server/rateLimit.ts` |
+| 静态导出构建           | `scripts/build-static-export.mjs`、`next.config.js`    |
 
 </details>
 
@@ -426,7 +435,7 @@ npm run format       # Prettier 格式化
 
 ## 项目状态
 
-本项目已归档，不再主动迭代。现有代码与文档保持可用，可直接使用或 fork 二次开发。如需反馈问题，请提 [Issue](https://github.com/holtwood-projects/graph-viewer/issues)。
+本项目已恢复维护。现有代码与文档可直接使用，欢迎通过 [Issue](https://github.com/holtwood-projects/graph-viewer/issues) 反馈问题或提出改进建议。
 
 ## 许可证
 

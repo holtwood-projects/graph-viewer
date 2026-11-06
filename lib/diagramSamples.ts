@@ -58,13 +58,20 @@ end note
   Components -> API [label="HTTP"];
 }`,
 
-  flowchart: `graph LR
-    A[用户请求] --> B[负载均衡]
-    B --> C[服务器1]
-    B --> D[服务器2]
-    C --> E[数据库主]
-    D --> F[数据库从]
-    E -.-> F`,
+  dbml: `Table users {
+  id integer [primary key]
+  username varchar [not null]
+  role varchar [note: 'admin or member']
+  created_at timestamp
+}
+
+Table posts {
+  id integer [primary key]
+  title varchar
+  body text
+  user_id integer [ref: > users.id]
+  created_at timestamp
+}`,
 
   d2: `direction: right
 

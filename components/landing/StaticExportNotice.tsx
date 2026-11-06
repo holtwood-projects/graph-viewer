@@ -28,7 +28,7 @@ export function StaticExportNotice() {
                   </span>
                 </div>
                 <p className="mt-1 text-sm text-amber-800/80">
-                  当前为 GitHub Pages 静态演示版本，仅支持本地渲染的 3 个引擎
+                  当前为 GitHub Pages 静态演示版本，仅支持本地渲染的 2 个引擎
                 </p>
               </div>
               <button

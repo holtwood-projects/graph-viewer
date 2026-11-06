@@ -3,30 +3,30 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useDiagramRender } from '@/hooks/useDiagramRender';
 
 const fetchMock = vi.fn();
+const mermaidInitializeMock = vi.fn();
 const mermaidRenderMock = vi.fn(async () => ({ svg: '<svg>local</svg>' }));
-const graphvizLoadMock = vi.fn(async () => undefined);
 const graphvizLayoutMock = vi.fn(async () => '<svg>graphviz</svg>');
+const graphvizLoadMock = vi.fn(async () => ({ layout: graphvizLayoutMock }));
 
 vi.stubGlobal('fetch', fetchMock);
 
 vi.mock('mermaid', () => ({
   default: {
-    initialize: vi.fn(),
+    initialize: mermaidInitializeMock,
     render: mermaidRenderMock,
   },
 }));
 
 vi.mock('@hpcc-js/wasm', () => ({
-  graphviz: {
-    wasmFolder: vi.fn(),
+  Graphviz: {
     load: graphvizLoadMock,
-    layout: graphvizLayoutMock,
   },
 }));
 
 describe('useDiagramRender', () => {
   beforeEach(() => {
     fetchMock.mockReset();
+    mermaidInitializeMock.mockClear();
     mermaidRenderMock.mockClear();
     graphvizLoadMock.mockClear();
     graphvizLayoutMock.mockClear();
@@ -42,6 +42,12 @@ describe('useDiagramRender', () => {
     expect(fetchMock).not.toHaveBeenCalled();
     expect(result.current.svg).toBe('<svg>local</svg>');
     expect(result.current.showPreview).toBe(true);
+    expect(mermaidInitializeMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        htmlLabels: false,
+        flowchart: expect.objectContaining({ htmlLabels: false }),
+      }),
+    );
   });
 
   it('uses local graphviz rendering for svg diagrams', async () => {
@@ -54,7 +60,8 @@ describe('useDiagramRender', () => {
     });
 
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(graphvizLayoutMock).toHaveBeenCalled();
+    expect(graphvizLoadMock).toHaveBeenCalled();
+    expect(graphvizLayoutMock).toHaveBeenCalledWith('digraph G { A -> B }', 'svg', 'dot');
     expect(result.current.svg).toBe('<svg>graphviz</svg>');
   });
 

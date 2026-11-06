@@ -42,6 +42,7 @@ export const TEMPLATE_CATEGORIES: TemplateCategory[] = [
   { id: 'architecture', name: '架构图', order: 3 },
   { id: 'dataviz', name: '数据可视化', order: 4 },
   { id: 'network', name: '网络拓扑', order: 5 },
+  { id: 'database', name: '数据库建模', order: 6 },
   { id: 'other', name: '其他', order: 99 },
 ];
 
@@ -118,20 +119,25 @@ export const TEMPLATES: DiagramTemplate[] = [
 }`,
   },
   {
-    id: 'flowchart-basic',
-    name: 'Flowchart.js 流程图',
-    engine: 'flowchart',
-    category: 'flowchart',
-    description: '简单线性流程',
-    code: `st=>start: 开始
-op1=>operation: 处理数据
-cond=>condition: 是否继续?
-op2=>operation: 执行操作
-e=>end: 结束
+    id: 'dbml-basic',
+    name: 'DBML 数据库模型',
+    engine: 'dbml',
+    category: 'database',
+    description: '用户与文章表结构示例',
+    code: `Table users {
+  id integer [primary key]
+  username varchar [not null]
+  role varchar [note: 'admin or member']
+  created_at timestamp
+}
 
-st->op1->cond
-cond(yes)->op2->e
-cond(no)->op1`,
+Table posts {
+  id integer [primary key]
+  title varchar
+  body text
+  user_id integer [ref: > users.id]
+  created_at timestamp
+}`,
   },
 
   // --- 时序图 (Sequence) ---

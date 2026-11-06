@@ -1,12 +1,14 @@
 'use client';
 
-import { memo, useMemo } from 'react';
+import { memo, useEffect, useMemo } from 'react';
 import type { Engine, Format } from '@/lib/diagramConfig';
 import {
   ENGINE_LABELS,
   ENGINE_CONFIGS,
   ENGINE_CATEGORIES,
   FORMAT_LABELS,
+  getSupportedFormats,
+  isFormatSupported,
 } from '@/lib/diagramConfig';
 import { SAMPLES } from '@/lib/diagramSamples';
 import { useDiagramStateContext, useDiagramRenderContext } from '@/lib/diagramContext';
@@ -62,6 +64,13 @@ function EditorPanelComponent(props: EditorPanelProps) {
   };
 
   const currentEngineConfig = ENGINE_CONFIGS[engine];
+  const supportedFormats = useMemo(() => getSupportedFormats(engine), [engine]);
+
+  useEffect(() => {
+    if (!isFormatSupported(engine, format)) {
+      setFormat(supportedFormats[0] ?? 'svg');
+    }
+  }, [engine, format, setFormat, supportedFormats]);
 
   // Memoize filteredCategories to avoid recalculating on every render
   const filteredCategories = useMemo(() => {
@@ -104,9 +113,9 @@ function EditorPanelComponent(props: EditorPanelProps) {
             onChange={(e) => setFormat(e.target.value as Format)}
             className="w-24 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-300 focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-100"
           >
-            {Object.entries(FORMAT_LABELS).map(([value, label]) => (
+            {supportedFormats.map((value) => (
               <option key={value} value={value}>
-                {label}
+                {FORMAT_LABELS[value]}
               </option>
             ))}
           </select>

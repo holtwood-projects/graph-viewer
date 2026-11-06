@@ -7,11 +7,12 @@ GraphViewer —— 在浏览器中编辑、预览与分享多种图示语言的�
 
 ### 新增
 
+- 新增 DBML 数据库建模引擎；移除不可用的 Flowchart.js 本地引擎，并自动把旧工作区中的 Flowchart.js 文档迁移到 Mermaid。
 - 多引擎图表工作台:Mermaid、PlantUML、Graphviz、D2、Vega / Vega-Lite、WaveDrom 等 16 种语法在同一界面内切换。
-- 本地优先的混合渲染:常用引擎(Mermaid / Graphviz / Flowchart.js)经 WASM 在浏览器内渲染、可离线,其余引擎走 Kroki 远程渲染;另提供自定义渲染服务器(可指定 Kroki 地址)。
+- 本地优先的混合渲染:常用引擎(Mermaid / Graphviz)在浏览器内通过 WASM 渲染,图表代码不上传;其余引擎走 Kroki 远程渲染;另提供自定义渲染服务器(可指定 Kroki 地址)。
 - 多图表工作区:新建、切换、重命名、删除(带确认弹窗)与本地持久化,以及工作区导入/导出。
 - LZ-String 压缩分享链接(约 100 字节)与版本历史快照。
-- 多格式导出:SVG / PNG(2x、4x)/ PDF / HTML / Markdown,并配套预览工具栏与图片导出。
+- 多格式导出:SVG / PNG(2x、4x)/ HTML / Markdown,并配套预览工具栏与图片导出;PDF 目前仅提供远程预览。
 - CodeMirror 编辑器操作按钮(复制 / 清空 / 格式化)与语法高亮。
 - 可选 AI 助手面板:支持代码分析、智能生成与错误修复,默认关闭且不自带 Key。
 - 设置面板、侧边栏标签页与折叠、Toast 提示与智能引擎切换,以及 SVG 缩放拖拽、全屏体验。
@@ -27,10 +28,13 @@ GraphViewer —— 在浏览器中编辑、预览与分享多种图示语言的�
 - 优化渲染管线以减少级联重渲染,并加入请求去重与缓存清理机制。
 - 升级 Node.js / React 与其它依赖并适配 Vite 8,同时推进安全加固与类型安全改进。
 - 仓库与演示链接先后迁移至 build-workbench 组织,README 与部署配置同步更新。
-- 项目进入归档状态,精简架构与目录结构,移除双语架构,README 与 GitHub Pages 落地页仅保留中文。
+- 项目恢复维护,精简架构与目录结构,README 与 GitHub Pages 落地页保持中文。
 
 ### 修复
 
+- 修复 Graphviz WASM 在 `@hpcc-js/wasm` v2 下无法渲染的问题，并补充真实 WASM 集成测试。
+- 修复 Mermaid 主题样式被 SVG sanitizer 删除导致预览与导出出现黑块、文字不可见的问题。
+- 拆分 `/api/healthz` 存活检查与 `/api/readyz` 依赖检查，避免 Kroki 变慢时 Docker 将 Web 容器误判为不健康。
 - 修复二进制下载未写入缓存、PNG / PDF 预览失败等渲染与导出缺陷。
 - 改进 WASM 错误处理与请求校验,修复搜索参数未包裹 Suspense、路由段配置中的条件表达式等问题。
 - 修复 Mermaid 节点标签过长导致 GitHub 渲染报错,以及 og-image 社交卡 URL 双重 basePath。

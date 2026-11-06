@@ -2,8 +2,8 @@ export type Engine =
   | 'mermaid'
   | 'plantuml'
   | 'graphviz'
-  | 'flowchart'
   | 'd2'
+  | 'dbml'
   | 'nomnoml'
   | 'ditaa'
   | 'blockdiag'
@@ -22,8 +22,8 @@ export const ENGINES: Engine[] = [
   'mermaid',
   'plantuml',
   'graphviz',
-  'flowchart',
   'd2',
+  'dbml',
   'nomnoml',
   'ditaa',
   'blockdiag',
@@ -43,7 +43,7 @@ export const FORMAT_SET: Set<Format> = new Set(FORMATS);
 
 export const ENGINE_LABELS: Record<Engine, string> = {
   mermaid: 'Mermaid',
-  flowchart: 'Flowchart.js',
+  dbml: 'DBML (数据库建模)',
   plantuml: 'PlantUML',
   graphviz: 'Graphviz (DOT)',
   d2: 'D2',
@@ -62,14 +62,14 @@ export const ENGINE_LABELS: Record<Engine, string> = {
 
 export const ENGINE_CATEGORIES: Record<string, Engine[]> = {
   常用图表: ['mermaid', 'plantuml', 'graphviz', 'd2'],
-  流程图系列: ['flowchart', 'blockdiag', 'actdiag'],
+  流程图系列: ['blockdiag', 'actdiag'],
   时序与网络: ['seqdiag', 'nwdiag'],
   数据可视化: ['vega', 'vegalite', 'wavedrom'],
   'ASCII 艺术': ['ditaa', 'svgbob', 'nomnoml'],
-  数据建模: ['erd'],
+  数据建模: ['erd', 'dbml'],
 };
 
-export const LOCAL_RENDER_ENGINES: Engine[] = ['mermaid', 'flowchart', 'graphviz'];
+export const LOCAL_RENDER_ENGINES: Engine[] = ['mermaid', 'graphviz'];
 
 export type EngineDisplayCategory = {
   name: string;
@@ -85,7 +85,7 @@ export const LANDING_ENGINE_CATEGORIES: EngineDisplayCategory[] = [
   },
   {
     name: '流程图系列',
-    engines: ['flowchart', 'blockdiag', 'actdiag'],
+    engines: ['blockdiag', 'actdiag'],
     description: '专注于流程图和活动图',
   },
   {
@@ -95,7 +95,7 @@ export const LANDING_ENGINE_CATEGORIES: EngineDisplayCategory[] = [
   },
   {
     name: '其他专业工具',
-    engines: ['nomnoml', 'ditaa', 'svgbob', 'erd'],
+    engines: ['nomnoml', 'ditaa', 'svgbob', 'erd', 'dbml'],
     description: '特定领域的专业图表工具',
   },
 ];
@@ -111,6 +111,7 @@ export type EngineConfig = {
   label: string;
   supportsLocalRender: boolean;
   krokiType: string;
+  supportedFormats: Format[];
   description?: string;
   docUrl?: string;
 };
@@ -121,21 +122,25 @@ export const ENGINE_CONFIGS: Record<Engine, EngineConfig> = {
     label: ENGINE_LABELS.mermaid,
     supportsLocalRender: true,
     krokiType: 'mermaid',
+    supportedFormats: ['svg', 'png'],
     description: '支持流程图、时序图、类图、甘特图等多种图表',
     docUrl: 'https://mermaid.js.org/',
   },
-  flowchart: {
-    id: 'flowchart',
-    label: ENGINE_LABELS.flowchart,
-    supportsLocalRender: true,
-    krokiType: 'mermaid',
-    description: '简单易用的流程图语法',
+  dbml: {
+    id: 'dbml',
+    label: ENGINE_LABELS.dbml,
+    supportsLocalRender: false,
+    krokiType: 'dbml',
+    supportedFormats: ['svg'],
+    description: '数据库模式建模语言，可生成 ER 风格结构图',
+    docUrl: 'https://dbml.dbdiagram.io/docs/',
   },
   plantuml: {
     id: 'plantuml',
     label: ENGINE_LABELS.plantuml,
     supportsLocalRender: false,
     krokiType: 'plantuml',
+    supportedFormats: ['svg', 'png', 'pdf'],
     description: 'UML 图表专家，支持类图、用例图、组件图等',
     docUrl: 'https://plantuml.com/',
   },
@@ -144,6 +149,7 @@ export const ENGINE_CONFIGS: Record<Engine, EngineConfig> = {
     label: ENGINE_LABELS.graphviz,
     supportsLocalRender: true,
     krokiType: 'graphviz',
+    supportedFormats: ['svg', 'png', 'pdf'],
     description: '强大的图形可视化工具，使用 DOT 语言',
     docUrl: 'https://graphviz.org/',
   },
@@ -152,6 +158,7 @@ export const ENGINE_CONFIGS: Record<Engine, EngineConfig> = {
     label: ENGINE_LABELS.d2,
     supportsLocalRender: false,
     krokiType: 'd2',
+    supportedFormats: ['svg'],
     description: '现代声明式图表语言，简洁直观',
     docUrl: 'https://d2lang.com/',
   },
@@ -160,6 +167,7 @@ export const ENGINE_CONFIGS: Record<Engine, EngineConfig> = {
     label: ENGINE_LABELS.nomnoml,
     supportsLocalRender: false,
     krokiType: 'nomnoml',
+    supportedFormats: ['svg'],
     description: '简洁的 UML 绘图工具',
     docUrl: 'https://nomnoml.com/',
   },
@@ -168,6 +176,7 @@ export const ENGINE_CONFIGS: Record<Engine, EngineConfig> = {
     label: ENGINE_LABELS.ditaa,
     supportsLocalRender: false,
     krokiType: 'ditaa',
+    supportedFormats: ['svg', 'png'],
     description: '将 ASCII 艺术转换为精美图表',
   },
   blockdiag: {
@@ -175,6 +184,7 @@ export const ENGINE_CONFIGS: Record<Engine, EngineConfig> = {
     label: ENGINE_LABELS.blockdiag,
     supportsLocalRender: false,
     krokiType: 'blockdiag',
+    supportedFormats: ['svg', 'png', 'pdf'],
     description: '简单的块状图生成器',
   },
   nwdiag: {
@@ -182,6 +192,7 @@ export const ENGINE_CONFIGS: Record<Engine, EngineConfig> = {
     label: ENGINE_LABELS.nwdiag,
     supportsLocalRender: false,
     krokiType: 'nwdiag',
+    supportedFormats: ['svg', 'png', 'pdf'],
     description: '网络拓扑图绘制工具',
   },
   actdiag: {
@@ -189,6 +200,7 @@ export const ENGINE_CONFIGS: Record<Engine, EngineConfig> = {
     label: ENGINE_LABELS.actdiag,
     supportsLocalRender: false,
     krokiType: 'actdiag',
+    supportedFormats: ['svg', 'png', 'pdf'],
     description: '活动图生成器',
   },
   seqdiag: {
@@ -196,6 +208,7 @@ export const ENGINE_CONFIGS: Record<Engine, EngineConfig> = {
     label: ENGINE_LABELS.seqdiag,
     supportsLocalRender: false,
     krokiType: 'seqdiag',
+    supportedFormats: ['svg', 'png', 'pdf'],
     description: '简单的时序图绘制工具',
   },
   erd: {
@@ -203,6 +216,7 @@ export const ENGINE_CONFIGS: Record<Engine, EngineConfig> = {
     label: ENGINE_LABELS.erd,
     supportsLocalRender: false,
     krokiType: 'erd',
+    supportedFormats: ['svg', 'png', 'pdf'],
     description: '实体关系图绘制工具',
   },
   svgbob: {
@@ -210,6 +224,7 @@ export const ENGINE_CONFIGS: Record<Engine, EngineConfig> = {
     label: ENGINE_LABELS.svgbob,
     supportsLocalRender: false,
     krokiType: 'svgbob',
+    supportedFormats: ['svg'],
     description: '将 ASCII 文本转换为 SVG 图形',
   },
   wavedrom: {
@@ -217,6 +232,7 @@ export const ENGINE_CONFIGS: Record<Engine, EngineConfig> = {
     label: ENGINE_LABELS.wavedrom,
     supportsLocalRender: false,
     krokiType: 'wavedrom',
+    supportedFormats: ['svg'],
     description: '数字时序波形图生成器',
     docUrl: 'https://wavedrom.com/',
   },
@@ -225,6 +241,7 @@ export const ENGINE_CONFIGS: Record<Engine, EngineConfig> = {
     label: ENGINE_LABELS.vega,
     supportsLocalRender: false,
     krokiType: 'vega',
+    supportedFormats: ['svg', 'png', 'pdf'],
     description: '声明式可视化语法',
     docUrl: 'https://vega.github.io/vega/',
   },
@@ -233,6 +250,7 @@ export const ENGINE_CONFIGS: Record<Engine, EngineConfig> = {
     label: ENGINE_LABELS.vegalite,
     supportsLocalRender: false,
     krokiType: 'vegalite',
+    supportedFormats: ['svg', 'png', 'pdf'],
     description: '高级交互式可视化语法',
     docUrl: 'https://vega.github.io/vega-lite/',
   },
@@ -241,7 +259,7 @@ export const ENGINE_CONFIGS: Record<Engine, EngineConfig> = {
 /** Markdown 代码块语言标签 */
 export const ENGINE_LANG_MAP: Record<Engine, string> = {
   mermaid: 'mermaid',
-  flowchart: 'mermaid',
+  dbml: 'dbml',
   graphviz: 'dot',
   plantuml: 'plantuml',
   d2: 'd2',
@@ -261,7 +279,7 @@ export const ENGINE_LANG_MAP: Record<Engine, string> = {
 /** 源代码文件扩展名 */
 export const ENGINE_EXT_MAP: Record<Engine, string> = {
   mermaid: 'mmd',
-  flowchart: 'mmd',
+  dbml: 'dbml',
   graphviz: 'dot',
   plantuml: 'puml',
   d2: 'd2',
@@ -285,6 +303,20 @@ export function isEngine(value: unknown): value is Engine {
   return typeof value === 'string' && (ENGINE_SET as Set<string>).has(value);
 }
 
+/**
+ * 旧版本使用过的引擎名到当前引擎的迁移表。
+ * 保留旧工作区/旧分享链接的可读性，而不是让整份数据校验失败。
+ */
+const LEGACY_ENGINE_ALIASES: Record<string, Engine> = {
+  flowchart: 'mermaid',
+};
+
+export function normalizeEngine(value: unknown): Engine | null {
+  if (typeof value !== 'string') return null;
+  if (isEngine(value)) return value;
+  return LEGACY_ENGINE_ALIASES[value] ?? null;
+}
+
 export function isFormat(value: unknown): value is Format {
   return typeof value === 'string' && (FORMAT_SET as Set<string>).has(value);
 }
@@ -295,4 +327,12 @@ export function getKrokiType(engine: Engine): string {
 
 export function canUseLocalRender(engine: Engine, format: Format): boolean {
   return ENGINE_CONFIGS[engine].supportsLocalRender && format === 'svg';
+}
+
+export function getSupportedFormats(engine: Engine): Format[] {
+  return ENGINE_CONFIGS[engine].supportedFormats;
+}
+
+export function isFormatSupported(engine: Engine, format: Format): boolean {
+  return ENGINE_CONFIGS[engine].supportedFormats.includes(format);
 }

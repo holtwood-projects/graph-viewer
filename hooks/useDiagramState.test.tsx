@@ -96,6 +96,99 @@ describe('useDiagramState', () => {
     ]);
   });
 
+  it('migrates legacy flowchart documents and unsupported formats', async () => {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        currentId: 'legacy',
+        diagrams: [
+          {
+            id: 'legacy',
+            name: 'Legacy Flowchart',
+            engine: 'flowchart',
+            format: 'pdf',
+            code: 'graph TD\nA-->B',
+            updatedAt: '2024-01-01T00:00:00.000Z',
+          },
+        ],
+      }),
+    );
+
+    const { result } = renderHook(() => useDiagramState('fallback'));
+
+    await waitFor(() => {
+      expect(result.current.currentId).toBe('legacy');
+    });
+
+    expect(result.current.engine).toBe('mermaid');
+    expect(result.current.format).toBe('svg');
+    expect(result.current.linkError).toContain('手动转换');
+  });
+
+  it('falls back to a supported format for query links', async () => {
+    setSearch('engine=dbml&format=png&code=Table%20users%20%7B%20id%20integer%20%7D');
+
+    const { result } = renderHook(() => useDiagramState('fallback'));
+
+    await waitFor(() => {
+      expect(result.current.diagrams).toHaveLength(1);
+    });
+
+    expect(result.current.engine).toBe('dbml');
+    expect(result.current.format).toBe('svg');
+    expect(result.current.linkError).toContain('不支持');
+  });
+
+  it('keeps a format when the next engine supports it and resets when it does not', async () => {
+    const { result } = renderHook(() => useDiagramState('graph TD\nA-->B'));
+
+    await waitFor(() => {
+      expect(result.current.diagrams).toHaveLength(1);
+    });
+
+    act(() => {
+      result.current.setFormat('png');
+    });
+    act(() => {
+      result.current.setEngine('graphviz');
+    });
+
+    expect(result.current.format).toBe('png');
+
+    act(() => {
+      result.current.setEngine('mermaid');
+    });
+
+    expect(result.current.format).toBe('png');
+
+    act(() => {
+      result.current.setEngine('graphviz');
+    });
+    act(() => {
+      result.current.setFormat('pdf');
+    });
+    act(() => {
+      result.current.setEngine('mermaid');
+    });
+
+    // Mermaid does not support PDF, so switching engines should fall back to SVG.
+    expect(result.current.format).toBe('svg');
+  });
+
+  it('ignores formats unsupported by the current engine', async () => {
+    const { result } = renderHook(() => useDiagramState('graph TD\nA-->B'));
+
+    await waitFor(() => {
+      expect(result.current.diagrams).toHaveLength(1);
+    });
+
+    act(() => {
+      result.current.setFormat('pdf');
+    });
+
+    expect(result.current.format).toBe('svg');
+  });
+
   it('prefers query parameters over persisted workspace state', async () => {
     window.localStorage.setItem(
       STORAGE_KEY,

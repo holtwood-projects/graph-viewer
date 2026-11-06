@@ -4,7 +4,13 @@
  * 包含图表文档类型和相关运行时类型守卫。
  */
 
-import { isEngine, isFormat } from './diagramConfig';
+import {
+  getSupportedFormats,
+  isEngine,
+  isFormat,
+  isFormatSupported,
+  normalizeEngine,
+} from './diagramConfig';
 
 // ============================================================================
 // DiagramDoc 类型
@@ -84,6 +90,45 @@ export function isPersistedWorkspace(value: unknown): value is PersistedWorkspac
   if (obj.currentId !== undefined && typeof obj.currentId !== 'string') return false;
 
   return true;
+}
+
+/**
+ * 检测旧工作区中是否仍有已移除的 Flowchart.js 引擎。
+ * 迁移只能改引擎名，无法自动把 Flowchart.js 语法转换成 Mermaid 语法。
+ */
+export function hasLegacyFlowchartDocuments(value: unknown): boolean {
+  if (typeof value !== 'object' || value === null) return false;
+  const diagrams = (value as Record<string, unknown>).diagrams;
+  if (!Array.isArray(diagrams)) return false;
+
+  return diagrams.some((diagram) => {
+    if (typeof diagram !== 'object' || diagram === null) return false;
+    return (diagram as Record<string, unknown>).engine === 'flowchart';
+  });
+}
+
+/**
+ * 读取旧工作区时把已移除的引擎名迁移到当前引擎，避免整份数据校验失败。
+ */
+export function migratePersistedWorkspace(value: unknown): PersistedWorkspaceData | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const obj = value as Record<string, unknown>;
+  if (!Array.isArray(obj.diagrams)) return null;
+
+  const diagrams = obj.diagrams.map((diagram) => {
+    if (typeof diagram !== 'object' || diagram === null) return diagram;
+    const doc = diagram as Record<string, unknown>;
+    const engine = normalizeEngine(doc.engine);
+    if (!engine) return diagram;
+    const format =
+      isFormat(doc.format) && isFormatSupported(engine, doc.format)
+        ? doc.format
+        : (getSupportedFormats(engine)[0] ?? 'svg');
+    return { ...doc, engine, format };
+  });
+
+  const candidate = { ...obj, diagrams };
+  return isPersistedWorkspace(candidate) ? candidate : null;
 }
 
 /**

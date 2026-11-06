@@ -1,0 +1,30 @@
+# Self-hosted Kroki override.
+#
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.kroki.yml \
+#     --profile prod --profile kroki up -d
+#
+# This keeps diagram code inside the Compose network and starts the Mermaid
+# companion required by Kroki's Mermaid renderer.
+services:
+  web:
+    environment:
+      - KROKI_BASE_URL=http://kroki:8000
+      - KROKI_ALLOW_CLIENT_BASE_URL=false
+    depends_on:
+      - kroki
+
+  kroki:
+    environment:
+      - KROKI_MAX_URI_LENGTH=8192
+      - KROKI_MERMAID_HOST=kroki-mermaid
+    depends_on:
+      - kroki-mermaid
+
+  kroki-mermaid:
+    image: yuzutech/kroki-mermaid
+    restart: unless-stopped
+    expose:
+      - "8002"
+    profiles:
+      - kroki

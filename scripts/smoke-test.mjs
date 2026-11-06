@@ -21,6 +21,7 @@ async function main() {
 
   const results = [];
   results.push(['healthz', await check('/api/healthz')]);
+  results.push(['readyz', await check('/api/readyz')]);
   results.push(['render-svg', await check('/api/render', makePayload('mermaid', 'svg', sample))]);
   results.push(['render-png', await check('/api/render', makePayload('mermaid', 'png', sample))]);
 

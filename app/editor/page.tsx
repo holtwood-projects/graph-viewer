@@ -31,7 +31,7 @@ import { exportService } from '@/lib/export';
 import { isStaticExport, remoteRenderingEnabled } from '@/lib/runtime';
 import type { DiagramTemplate } from '@/lib/diagramTemplates';
 import type { VersionRecord } from '@/hooks/useVersionHistory';
-import { Loader2, ArrowLeft } from 'lucide-react';
+import { AlertCircle, Loader2, ArrowLeft } from 'lucide-react';
 
 function LoadingScreen() {
   return (
@@ -146,7 +146,7 @@ function EditorPageContent() {
     setAlertDialog({ isOpen: true, options });
   }, []);
 
-  const pageError = renderError || linkError;
+  const pageError = [linkError, renderError].filter(Boolean).join('；');
 
   // --- 组合 hooks ---
 
@@ -420,7 +420,7 @@ function EditorPageContent() {
     onExportSourceCode: handleExportSourceCode,
     onLivePreviewChange: setLivePreview,
     livePreviewEnabled: livePreview,
-    limitEngines: isStaticExport ? (['mermaid', 'graphviz', 'flowchart'] as const) : undefined,
+    limitEngines: isStaticExport ? (['mermaid', 'graphviz'] as const) : undefined,
     // AIAssistantPanel
     aiConfig,
     isAIConfigured,
@@ -461,9 +461,7 @@ function EditorPageContent() {
           isOpen={showTemplateModal}
           onClose={() => setShowTemplateModal(false)}
           onCreateFromTemplate={handleCreateFromTemplate}
-          limitEngines={
-            isStaticExport ? (['mermaid', 'graphviz', 'flowchart'] as const) : undefined
-          }
+          limitEngines={isStaticExport ? (['mermaid', 'graphviz'] as const) : undefined}
         />
 
         {/* 对话框 */}
@@ -519,6 +517,16 @@ function EditorPageContent() {
           onOpenSettings={() => setShowSettings(true)}
           onError={setError}
         />
+
+        {linkError && (
+          <div
+            role="status"
+            className="flex items-start gap-2 rounded-xl bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-800 ring-1 ring-inset ring-amber-200"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" />
+            <span>{linkError}</span>
+          </div>
+        )}
 
         {/* Workspace Section */}
         <div className="flex flex-col gap-4 lg:h-[calc(100vh-150px)] lg:flex-row lg:items-stretch lg:gap-5">

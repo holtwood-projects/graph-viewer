@@ -1,12 +1,20 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { decompressFromEncodedURIComponent } from 'lz-string';
 import type { Engine, Format } from '@/lib/diagramConfig';
-import { isEngine, isFormat } from '@/lib/diagramConfig';
-import type { DiagramDoc, PersistedWorkspaceData } from '@/lib/types';
-import { isPersistedWorkspace } from '@/lib/types';
+import {
+  getSupportedFormats,
+  isFormat,
+  isFormatSupported,
+  normalizeEngine,
+} from '@/lib/diagramConfig';
+import type { DiagramDoc } from '@/lib/types';
+import { hasLegacyFlowchartDocuments, migratePersistedWorkspace } from '@/lib/types';
 import { logger } from '@/lib/logger';
 import { loadFromStorage, saveToStorage } from '@/lib/storage';
 import { APP_CONFIG } from '@/lib/config';
+
+const LEGACY_FLOWCHART_MESSAGE =
+  'Flowchart.js 引擎已移除，已切换为 Mermaid；原 Flowchart.js 代码需要手动转换为 Mermaid 语法。';
 
 type DiagramState = {
   engine: Engine;
@@ -89,9 +97,13 @@ export function useDiagramState(initialCode: string): DiagramState & DiagramStat
       let queryCode: string | undefined;
 
       if (qsEngine) {
-        if (isEngine(qsEngine)) {
-          queryEngine = qsEngine;
+        const normalizedEngine = normalizeEngine(qsEngine);
+        if (normalizedEngine) {
+          queryEngine = normalizedEngine;
           appliedFromQuery = true;
+          if (qsEngine === 'flowchart') {
+            setLinkError(LEGACY_FLOWCHART_MESSAGE);
+          }
         } else {
           setLinkError('分享链接中的引擎参数无效，已使用默认引擎。');
         }
@@ -103,6 +115,13 @@ export function useDiagramState(initialCode: string): DiagramState & DiagramStat
         } else {
           setLinkError((prev: string) => prev || '分享链接中的格式参数无效，已使用默认格式。');
         }
+      }
+
+      if (queryEngine && queryFormat && !isFormatSupported(queryEngine, queryFormat)) {
+        queryFormat = getSupportedFormats(queryEngine)[0] ?? 'svg';
+        setLinkError(
+          (prev: string) => prev || '该引擎不支持分享链接中的导出格式，已切换到可用格式。',
+        );
       }
       if (qsCode !== null) {
         if (qsEncoded === '1') {
@@ -127,12 +146,13 @@ export function useDiagramState(initialCode: string): DiagramState & DiagramStat
       }
 
       // 从 localStorage 加载
-      const persisted = loadFromStorage<PersistedWorkspaceData | null>(
-        APP_CONFIG.storage.stateKey,
-        null,
-      );
+      const rawPersisted = loadFromStorage<unknown>(APP_CONFIG.storage.stateKey, null);
+      if (hasLegacyFlowchartDocuments(rawPersisted)) {
+        setLinkError((prev: string) => prev || LEGACY_FLOWCHART_MESSAGE);
+      }
+      const persisted = migratePersistedWorkspace(rawPersisted);
 
-      if (persisted && isPersistedWorkspace(persisted) && persisted.diagrams.length > 0) {
+      if (persisted && persisted.diagrams.length > 0) {
         setDiagrams(persisted.diagrams);
         const nextId =
           persisted.currentId && persisted.diagrams.some((d) => d.id === persisted.currentId)
@@ -212,8 +232,16 @@ export function useDiagramState(initialCode: string): DiagramState & DiagramStat
         if (idx === -1) return prev;
         const current = prev[idx];
         if (!current || current.engine === newEngine) return prev;
+        const nextFormat = isFormatSupported(newEngine, current.format)
+          ? current.format
+          : (getSupportedFormats(newEngine)[0] ?? 'svg');
         const next = prev.slice();
-        next[idx] = { ...current, engine: newEngine, updatedAt: new Date().toISOString() };
+        next[idx] = {
+          ...current,
+          engine: newEngine,
+          format: nextFormat,
+          updatedAt: new Date().toISOString(),
+        };
         return next;
       });
     },
@@ -227,7 +255,8 @@ export function useDiagramState(initialCode: string): DiagramState & DiagramStat
         const idx = prev.findIndex((d) => d.id === currentId);
         if (idx === -1) return prev;
         const current = prev[idx];
-        if (!current || current.format === newFormat) return prev;
+        if (!current || !isFormatSupported(current.engine, newFormat)) return prev;
+        if (current.format === newFormat) return prev;
         const next = prev.slice();
         next[idx] = { ...current, format: newFormat, updatedAt: new Date().toISOString() };
         return next;
@@ -263,6 +292,9 @@ export function useDiagramState(initialCode: string): DiagramState & DiagramStat
       const now = new Date().toISOString();
       const newCode = defaultCode ?? '';
       const newEngine = engineOverride ?? engine;
+      const newFormat = isFormatSupported(newEngine, format)
+        ? format
+        : (getSupportedFormats(newEngine)[0] ?? 'svg');
       setDiagrams((prev) => {
         // 在回调中计算名称，避免依赖 diagrams.length
         const diagramName = name ?? `未命名图 ${prev.length + 1}`;
@@ -270,7 +302,7 @@ export function useDiagramState(initialCode: string): DiagramState & DiagramStat
           id,
           name: diagramName,
           engine: newEngine,
-          format,
+          format: newFormat,
           code: newCode,
           updatedAt: now,
         };
@@ -305,14 +337,21 @@ export function useDiagramState(initialCode: string): DiagramState & DiagramStat
           (d): d is Record<string, unknown> & { id: string; name: string; code: string } =>
             typeof d?.id === 'string' && typeof d?.name === 'string' && typeof d?.code === 'string',
         )
-        .map((d) => ({
-          id: d.id,
-          name: d.name,
-          engine: isEngine(d.engine) ? d.engine : 'mermaid',
-          format: isFormat(d.format) ? d.format : 'svg',
-          code: d.code,
-          updatedAt: typeof d.updatedAt === 'string' ? d.updatedAt : new Date().toISOString(),
-        }));
+        .map((d) => {
+          const importedEngine = normalizeEngine(d.engine) ?? 'mermaid';
+          const importedFormat =
+            isFormat(d.format) && isFormatSupported(importedEngine, d.format)
+              ? d.format
+              : (getSupportedFormats(importedEngine)[0] ?? 'svg');
+          return {
+            id: d.id,
+            name: d.name,
+            engine: importedEngine,
+            format: importedFormat,
+            code: d.code,
+            updatedAt: typeof d.updatedAt === 'string' ? d.updatedAt : new Date().toISOString(),
+          };
+        });
 
       if (!list.length) return;
 
