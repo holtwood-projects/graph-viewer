@@ -33,6 +33,30 @@ describe('POST /api/render', () => {
     await expect(response.json()).resolves.toMatchObject({ code: 'INVALID_BODY' });
   });
 
+  it('enforces the body cap for chunked requests without Content-Length', async () => {
+    const payload = new TextEncoder().encode(
+      JSON.stringify({ engine: 'mermaid', format: 'svg', code: 'x'.repeat(200_000) }),
+    );
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(payload);
+        controller.close();
+      },
+    });
+    const request = new Request('http://localhost/api/render', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body,
+      duplex: 'half',
+    } as RequestInit);
+
+    const response = await POST(request as never);
+
+    expect(response.status).toBe(413);
+    await expect(response.json()).resolves.toMatchObject({ code: 'PAYLOAD_TOO_LARGE' });
+    expect(request.headers.get('content-length')).toBeNull();
+  });
+
   it('rejects requests with missing required fields', async () => {
     const response = await POST(
       createRequest({ engine: 'mermaid', code: 'graph TD\nA-->B' }) as never,

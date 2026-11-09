@@ -32,6 +32,14 @@ GraphViewer —— 在浏览器中编辑、预览与分享多种图示语言的�
 
 ### 修复
 
+- Docker 部署补齐 `KROKI_ALLOW_CLIENT_BASE_URL` 与 `KROKI_CLIENT_BASE_URL_ALLOWLIST` 的透传：此前 README 与 `.env.example` 宣传的白名单开关在容器中不生效。
+- 渲染接口按流式读取强制 150 KB 请求体上限：`Content-Length` 缺失或伪造的
+  chunked 请求不再先被 `req.json()` 完整缓冲（实测 30 MB 请求使单请求内存
+  增加约 103 MiB），超限直接返回 413。
+- 限流 key 不再信任客户端可伪造的 `X-Forwarded-For` 最左值：默认
+  `TRUST_PROXY=false` 时所有直连客户端共用一个桶，轮换伪造头无法绕过；
+  仅在可信反向代理后设置 `TRUST_PROXY=true`，此时优先 `X-Real-IP`，
+  否则取代理追加的最右一跳。新增 101 次轮换伪造头的回归用例。
 - 修复 Graphviz WASM 在 `@hpcc-js/wasm` v2 下无法渲染的问题，并补充真实 WASM 集成测试。
 - 修复 Mermaid 主题样式被 SVG sanitizer 删除导致预览与导出出现黑块、文字不可见的问题。
 - 拆分 `/api/healthz` 存活检查与 `/api/readyz` 依赖检查，避免 Kroki 变慢时 Docker 将 Web 容器误判为不健康。

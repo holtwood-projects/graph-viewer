@@ -73,12 +73,13 @@ npm run dev
 
 Copy `.env.example` to `.env` and modify as needed:
 
-| Variable                          | Description                                                                                            | Default                                  |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------- |
-| `KROKI_BASE_URL`                  | Kroki service address                                                                                  | `https://kroki.io`                       |
-| `KROKI_ALLOW_CLIENT_BASE_URL`     | Whether to allow clients to specify an arbitrary Kroki address (SSRF risk; enable only in development) | `false`                                  |
-| `KROKI_CLIENT_BASE_URL_ALLOWLIST` | Allowlist of client Kroki addresses, comma-separated                                                   | Empty (only `KROKI_BASE_URL` is allowed) |
-| `PORT`                            | Service port                                                                                           | `3000`                                   |
+| Variable                          | Description                                                                                                   | Default                                  |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| `KROKI_BASE_URL`                  | Kroki service address                                                                                         | `https://kroki.io`                       |
+| `KROKI_ALLOW_CLIENT_BASE_URL`     | Whether to allow clients to specify an arbitrary Kroki address (SSRF risk; enable only in development)        | `false`                                  |
+| `KROKI_CLIENT_BASE_URL_ALLOWLIST` | Allowlist of client Kroki addresses, comma-separated                                                          | Empty (only `KROKI_BASE_URL` is allowed) |
+| `TRUST_PROXY`                     | Trust `X-Real-IP` / the rightmost `X-Forwarded-For` hop for rate limiting; enable only behind a reverse proxy | `false`                                  |
+| `PORT`                            | Service port                                                                                                  | `3000`                                   |
 
 ---
 
@@ -297,12 +298,13 @@ npm run dev
 
 复制 `.env.example` 为 `.env` 后按需修改：
 
-| 变量                              | 说明                                                              | 默认值                          |
-| --------------------------------- | ----------------------------------------------------------------- | ------------------------------- |
-| `KROKI_BASE_URL`                  | Kroki 服务地址                                                    | `https://kroki.io`              |
-| `KROKI_ALLOW_CLIENT_BASE_URL`     | 是否允许客户端指定任意 Kroki 地址（有 SSRF 风险，仅开发环境开启） | `false`                         |
-| `KROKI_CLIENT_BASE_URL_ALLOWLIST` | 允许的客户端 Kroki 地址白名单，逗号分隔                           | 为空（仅允许 `KROKI_BASE_URL`） |
-| `PORT`                            | 服务端口                                                          | `3000`                          |
+| 变量                              | 说明                                                                            | 默认值                          |
+| --------------------------------- | ------------------------------------------------------------------------------- | ------------------------------- |
+| `KROKI_BASE_URL`                  | Kroki 服务地址                                                                  | `https://kroki.io`              |
+| `KROKI_ALLOW_CLIENT_BASE_URL`     | 是否允许客户端指定任意 Kroki 地址（有 SSRF 风险，仅开发环境开启）               | `false`                         |
+| `KROKI_CLIENT_BASE_URL_ALLOWLIST` | 允许的客户端 Kroki 地址白名单，逗号分隔                                         | 为空（仅允许 `KROKI_BASE_URL`） |
+| `TRUST_PROXY`                     | 是否信任 `X-Real-IP` / `X-Forwarded-For` 最右一跳做限流；仅在可信反向代理后开启 | `false`                         |
+| `PORT`                            | 服务端口                                                                        | `3000`                          |
 
 ---
 

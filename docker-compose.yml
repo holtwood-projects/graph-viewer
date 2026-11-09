@@ -8,6 +8,9 @@ services:
       - NODE_ENV=production
       - PORT=3000
       - KROKI_BASE_URL=${KROKI_BASE_URL:-https://kroki.io}
+      - KROKI_ALLOW_CLIENT_BASE_URL=${KROKI_ALLOW_CLIENT_BASE_URL:-false}
+      - KROKI_CLIENT_BASE_URL_ALLOWLIST=${KROKI_CLIENT_BASE_URL_ALLOWLIST:-}
+      - TRUST_PROXY=${TRUST_PROXY:-false}
     ports:
       - "3000:3000"
     healthcheck:
@@ -49,6 +52,9 @@ services:
       - NODE_ENV=production
       - PORT=3000
       - KROKI_BASE_URL=${KROKI_BASE_URL:-https://kroki.io}
+      - KROKI_ALLOW_CLIENT_BASE_URL=${KROKI_ALLOW_CLIENT_BASE_URL:-false}
+      - KROKI_CLIENT_BASE_URL_ALLOWLIST=${KROKI_CLIENT_BASE_URL_ALLOWLIST:-}
+      - TRUST_PROXY=${TRUST_PROXY:-false}
     ports:
       - "3001:3000"
     profiles:

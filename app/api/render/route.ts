@@ -3,7 +3,12 @@ import { createHash } from 'crypto';
 import { getKrokiType, isEngine, isFormat } from '@/lib/diagramConfig';
 import { logger } from '@/lib/logger';
 import { APP_CONFIG } from '@/lib/config';
-import { checkRateLimit, pruneRateLimitCache } from '@/lib/server/rateLimit';
+import {
+  checkRateLimit,
+  pruneRateLimitCache,
+  resolveRateLimitKey,
+  trustProxyHeaders,
+} from '@/lib/server/rateLimit';
 import { renderCache, type RenderCacheEntry } from '@/lib/server/renderCache';
 import { ApiError, ErrorCode } from '@/lib/errors';
 import { isStaticExport } from '@/lib/runtime';
@@ -59,6 +64,40 @@ async function fetchWithTimeout(
   }
 }
 
+/**
+ * Read the request body with a hard byte cap.
+ *
+ * `Content-Length` can be missing (chunked) or lie, so the cap is enforced
+ * while streaming instead of after `req.json()` has buffered everything.
+ */
+async function readBodyWithLimit(
+  req: NextRequest,
+  maxBytes: number,
+): Promise<{ ok: true; text: string } | { ok: false }> {
+  if (!req.body) return { ok: true, text: '' };
+
+  const reader = req.body.getReader();
+  const decoder = new TextDecoder();
+  let text = '';
+  let total = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel().catch(() => {});
+        return { ok: false };
+      }
+      text += decoder.decode(value, { stream: true });
+    }
+    text += decoder.decode();
+    return { ok: true, text };
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 export async function POST(req: NextRequest) {
   // NOTE: This code path is effectively unreachable in static export builds
   // because scripts/build-static-export.mjs removes the app/api directory.
@@ -86,15 +125,15 @@ export async function POST(req: NextRequest) {
   }
 
   // 检查 Transfer-Encoding: chunked（流式请求）
-  // Next.js 默认有内置限制，但我们记录警告以便监控
+  // Content-Length 缺失时由下方 readBodyWithLimit 边读边限，不能只依赖 Next.js。
   if (transferEncoding?.toLowerCase().includes('chunked')) {
     logger.info('render', {
-      message: 'Chunked transfer encoding detected, relying on Next.js body limit',
+      message: 'Chunked transfer encoding detected, enforcing streaming body limit',
     });
   }
 
   // === 速率限制检查 ===
-  const clientIp = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+  const clientIp = resolveRateLimitKey(req.headers, trustProxyHeaders());
   pruneRateLimitCache();
   const rateLimitResult = checkRateLimit(clientIp);
   if (!rateLimitResult.allowed) {
@@ -111,7 +150,21 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const body = await req.json().catch(() => null);
+    const raw = await readBodyWithLimit(req, MAX_BODY_SIZE);
+    if (!raw.ok) {
+      logger.warn('render', {
+        message: 'Request body too large (streaming limit)',
+        maxSize: MAX_BODY_SIZE,
+      });
+      const error = new ApiError(ErrorCode.PAYLOAD_TOO_LARGE, { maxLength: MAX_BODY_SIZE });
+      return NextResponse.json(error.toJSON(), { status: 413 });
+    }
+    let body: unknown = null;
+    try {
+      body = JSON.parse(raw.text);
+    } catch {
+      body = null;
+    }
     if (!body || typeof body !== 'object') {
       const error = new ApiError(ErrorCode.INVALID_BODY);
       return NextResponse.json(error.toJSON(), { status: 400 });
