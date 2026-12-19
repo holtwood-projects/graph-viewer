@@ -22,6 +22,7 @@ GraphViewer —— 在浏览器中编辑、预览与分享多种图示语言的�
 
 ### 变更
 
+- 安全：升级 Mermaid 13 与 ESLint 9 工具链，迁移 ESLint flat config；`css-what` 固定到已修复版本，清除剩余 npm audit 漏洞。
 - 编辑器由原生 textarea 迁移至 CodeMirror,配合防抖实现实时预览。
 - 重构渲染与导出层:引入统一错误系统、渲染器策略模式与 StoragePort 接口。
 - 存储模块由约 835 行精简到约 90 行,并抽取 AI 模块、封装 RenderCache 与 TTL 缓存。
